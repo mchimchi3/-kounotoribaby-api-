@@ -4,6 +4,20 @@ import { supabaseAdmin } from '../lib/supabase';
 
 export const notificationsRouter = new Hono();
 
+type BabyRow = { user_id: string; name: string };
+type TemplateRow = {
+  title: string;
+  body: string;
+  content_title?: string | null;
+  content_body?: string | null;
+  is_premium_only: boolean;
+};
+
+function firstOrNull<T>(value: T | T[] | null | undefined): T | null {
+  if (!value) return null;
+  return Array.isArray(value) ? value[0] ?? null : value;
+}
+
 // POST /internal/send-notifications  (pg_cronからのみ呼ばれる)
 notificationsRouter.post('/send-notifications', async (c) => {
   const secret = c.req.header('X-Internal-Secret');
@@ -39,10 +53,8 @@ notificationsRouter.post('/send-notifications', async (c) => {
 
   for (const schedule of schedules) {
     try {
-      const baby = schedule.babies as { user_id: string; name: string } | null;
-      const template = schedule.notification_templates as {
-        title: string; body: string; is_premium_only: boolean
-      } | null;
+      const baby = firstOrNull(schedule.babies) as BabyRow | null;
+      const template = firstOrNull(schedule.notification_templates) as TemplateRow | null;
 
       if (!baby || !template) continue;
 
