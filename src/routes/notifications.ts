@@ -53,8 +53,8 @@ notificationsRouter.post('/send-notifications', async (c) => {
 
   for (const schedule of schedules) {
     try {
-      const baby = firstOrNull(schedule.babies) as BabyRow | null;
-      const template = firstOrNull(schedule.notification_templates) as TemplateRow | null;
+      const baby = firstOrNull(schedule.babies) as unknown as BabyRow | null;
+      const template = firstOrNull(schedule.notification_templates) as unknown as TemplateRow | null;
 
       if (!baby || !template) continue;
 
